@@ -12,7 +12,7 @@ final class DrumAnalyzer {
  synchronized int count(int i){return bank[i].size();}
  synchronized boolean ready(){for(int i=0;i<bank.length;i++)if(bank[i].size()<8)return false;return true;}
  synchronized void replace(int i,List<double[]> v){bank[i].clear();bank[i].addAll(v);}
- synchronized String classify(double[] a){if(!ready())return "미확인";double best=1e9,next=1e9;int idx=-1;for(int i=0;i<bank.length;i++){double[] ds=new double[bank[i].size()];int j=0;for(double[] b:bank[i]){double d=0;for(int k=0;k<DIM;k++){double z=a[k]-b[k];d+=z*z;}ds[j++]=d/DIM;}Arrays.sort(ds);double d=(ds[0]+ds[1]+ds[2])/3;if(d<best){next=best;best=d;idx=i;}else next=Math.min(next,d);}return best>1.8||next-best<.025?"미확인":NAMES[idx];}
+ synchronized String classify(double[] a){if(!ready())return "미확인";double best=1e9,next=1e9;int idx=-1;for(int i=0;i<bank.length;i++){double[] ds=new double[bank[i].size()];int j=0;for(double[] b:bank[i]){double d=0;for(int k=0;k<DIM;k++){double z=a[k]-b[k]; double w=k<13?2.0:k<28?1.2:k<42?.8:.45; d+=w*z*z;}ds[j++]=d/DIM;}Arrays.sort(ds);double d=.55*ds[0]+.30*ds[1]+.15*ds[2];if(d<best){next=best;best=d;idx=i;}else next=Math.min(next,d);}return best>1.8||next-best<.025?"미확인":NAMES[idx];}
  synchronized String encode(int i){StringBuilder s=new StringBuilder();for(double[] a:bank[i]){for(double v:a)s.append(v).append(',');s.append(';');}return s.toString();}
  synchronized void load(int i,String s){ArrayList<double[]> a=new ArrayList<>();try{for(String row:s.split(";")){String[] v=row.split(",");if(v.length!=DIM)continue;double[] d=new double[DIM];for(int j=0;j<DIM;j++){d[j]=Double.parseDouble(v[j]);if(!Double.isFinite(d[j]))throw new IllegalArgumentException();}a.add(d);}replace(i,a);}catch(Exception ignored){}}
 }
